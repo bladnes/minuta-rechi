@@ -88,6 +88,9 @@
     color: var(--card); padding: 10px 16px; border-radius: 12px; font-size: 14px; transition: transform .25s; z-index: 9; }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
+  .warm { background: var(--bg); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+  .warm-title { font-size: 18px; font-weight: 650; margin: 4px 0 6px; }
+  .warm button { background: var(--card); border: 1px solid var(--line); }
   /* PIN */
   .lock { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 24px; }
@@ -111,7 +114,7 @@
   <div style="font-size:34px">🎙</div>
   <h1 id="lockTitle">Минута речи</h1>
   <div class="sub" id="lockSub">Введи PIN</div>
-  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad">
     <button>1</button><button>2</button><button>3</button>
     <button>4</button><button>5</button><button>6</button>
@@ -149,6 +152,16 @@
     </div>
 
     <div id="todoView">
+      <div class="warm">
+        <div class="sub">Шаг 1 · Разминка · <span id="warmDur"></span> · не записывать</div>
+        <div class="warm-title" id="warmTitle"></div>
+        <div class="hint" id="warmHow"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="warmTimer">▶ Старт</button>
+        </div>
+      </div>
+
+      <div class="sub" style="margin-bottom:6px">Шаг 2 · Кружок на минуту</div>
       <span class="chip" id="topicCat">О себе</span>
       <div class="topic" id="topicText">…</div>
       <div class="focus" id="focusText"></div>
@@ -167,6 +180,7 @@
         <div class="step" style="--c:var(--p3)" data-i="2"><b>Пример</b>30–50 с</div>
         <div class="step" style="--c:var(--p4)" data-i="3"><b>Вывод</b>50–60 с</div>
       </div>
+      <div class="focus">✋ <b>Сначала думай, потом говори.</b> Рука на груди — придумай первую фразу. Начал говорить — рука идёт полукругом вперёд. Фраза кончилась — голос вниз, как точка.</div>
 
       <div class="timer">
         <div class="ring">
@@ -178,7 +192,7 @@
         <div>
           <div class="hint" id="timerHint">Таймер подсказывает, какая часть речи сейчас. Удобно, если пишешь с ноутбука или репетируешь.</div>
           <div class="row" style="margin-top:8px">
-            <button class="primary" id="timerBtn">▶ Старт 60 сек</button>
+            <button class="primary" id="timerBtn">▶ 10 с подумать + 60 с</button>
           </div>
         </div>
       </div>
@@ -190,6 +204,12 @@
 
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 4px">
       <h2 style="margin-top:12px">Записал? Отметь день</h2>
+
+      <label class="q">Разминку сделал?</label>
+      <div class="toggles" id="warmDone" data-single>
+        <button data-v="yes">Да</button>
+        <button data-v="no">Пропустил</button>
+      </div>
 
       <label class="q">Какие слова-паразиты заметил?</label>
       <div class="toggles" id="parasites"></div>
@@ -249,9 +269,9 @@
 
       <label class="q">Сменить PIN</label>
       <div class="pinform">
-        <input type="password" inputmode="numeric" maxlength="4" id="pinOld" placeholder="Текущий PIN">
-        <input type="password" inputmode="numeric" maxlength="4" id="pinNew" placeholder="Новый PIN (4 цифры)">
-        <input type="password" inputmode="numeric" maxlength="4" id="pinNew2" placeholder="Новый PIN ещё раз">
+        <input type="password" inputmode="numeric" maxlength="6" id="pinOld" placeholder="Текущий PIN">
+        <input type="password" inputmode="numeric" maxlength="6" id="pinNew" placeholder="Новый PIN (6 цифр)">
+        <input type="password" inputmode="numeric" maxlength="6" id="pinNew2" placeholder="Новый PIN ещё раз">
         <button class="grow" id="pinChange" style="width:100%">Сохранить новый PIN</button>
       </div>
       <div class="row" style="margin-top:14px">
@@ -308,6 +328,30 @@
     }
   }
 
+  // ---- разминка дня
+  const fmt = (s) => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  function warmupToday() {
+    const w = { ...WARMUPS[WARMUP_BY_WEEKDAY[new Date().getDay()]] };
+    const word = SYN_WORDS[Math.abs(diffDays("2026-01-01", today())) % SYN_WORDS.length];
+    w.title = w.title.replace("{word}", word);
+    return w;
+  }
+  let warmInt = null;
+  function stopWarm() { clearInterval(warmInt); warmInt = null; $("warmTimer").textContent = `▶ Старт ${fmt(warmupToday().sec)}`; }
+  $("warmTimer").onclick = () => {
+    if (warmInt) return stopWarm();
+    const end = Date.now() + warmupToday().sec * 1000;
+    const upd = () => {
+      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $("warmTimer").textContent = `■ ${fmt(left)}`;
+      if (left > 0) return;
+      stopWarm(); navigator.vibrate?.([200, 100, 200]);
+      $("warmDone").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === "yes"));
+      toast("Разминка готова — теперь кружок");
+    };
+    upd(); warmInt = setInterval(upd, 250);
+  };
+
   // ---- статистика
   function stats() {
     const done = new Set(Object.keys(state.entries));
@@ -346,6 +390,10 @@
       const sp = { full: "все 4 части", part: "частично", no: "не вышло" }[entry.structure] || "—";
       $("doneSummary").textContent = `«${entry.topic}» · структура: ${sp}` + (entry.parasites.length ? ` · паразиты: ${entry.parasites.join(", ")}` : "");
     }
+    const w = warmupToday();
+    $("warmTitle").textContent = w.title; $("warmHow").textContent = w.how;
+    $("warmDur").textContent = w.sec / 60 + " мин";
+    if (!warmInt) $("warmTimer").textContent = `▶ Старт ${fmt(w.sec)}`;
     $("topicCat").textContent = CATEGORY_NAMES[state.topic.cat] || "Своя тема";
     $("topicText").textContent = state.topic.text;
     $("focusText").innerHTML = (n === 30 ? "<b>День 30!</b> Сегодня можно пересмотреть кружок дня 1 и сегодняшний подряд. " : "") + wk.focus;
@@ -380,8 +428,10 @@
     es.forEach((e) => e.structure && sc[e.structure]++);
     const lbl = { full: "Все 4 части", part: "Частично", no: "Не вышло" };
     const col = { full: "var(--ok)", part: "var(--warn)", no: "var(--accent)" };
+    const warmN = es.filter((e) => e.warmup).length;
     $("structStats").innerHTML = es.length
-      ? Object.keys(sc).map((k) => `<div class="hbar"><span>${lbl[k]}</span><span class="t"><i style="width:${(sc[k] / es.length) * 100}%;background:${col[k]}"></i></span><span class="n">${sc[k]}</span></div>`).join("")
+      ? Object.keys(sc).map((k) => `<div class="hbar"><span>${lbl[k]}</span><span class="t"><i style="width:${(sc[k] / es.length) * 100}%;background:${col[k]}"></i></span><span class="n">${sc[k]}</span></div>`).join("") +
+        `<div class="hbar" style="margin-top:12px"><span>Разминка</span><span class="t"><i style="width:${(warmN / es.length) * 100}%;background:var(--p1)"></i></span><span class="n">${warmN}</span></div>`
       : `<p class="empty">Появится после первого отмеченного дня.</p>`;
   }
 
@@ -413,8 +463,9 @@
   const getMulti = (id) => [...$(id).querySelectorAll("button.on")].map((b) => b.dataset.v).filter((v) => v !== "none");
   const getSingle = (id) => ($(id).querySelector("button.on") || {}).dataset?.v || null;
   function fillForm(e) {
-    ["parasites", "structure", "mood"].forEach((id) => $(id).querySelectorAll("button").forEach((b) => b.classList.remove("on")));
+    ["warmDone", "parasites", "structure", "mood"].forEach((id) => $(id).querySelectorAll("button").forEach((b) => b.classList.remove("on")));
     if (!e) { $("note").value = ""; return; }
+    $("warmDone").querySelector(`[data-v="${e.warmup ? "yes" : "no"}"]`).classList.add("on");
     e.parasites.forEach((p) => $("parasites").querySelector(`[data-v="${p}"]`)?.classList.add("on"));
     if (!e.parasites.length) $("parasites").querySelector('[data-v="none"]').classList.add("on");
     $("structure").querySelector(`[data-v="${e.structure}"]`)?.classList.add("on");
@@ -425,6 +476,7 @@
   $("saveDay").onclick = () => {
     state.entries[today()] = {
       topic: state.topic.text, cat: state.topic.cat,
+      warmup: getSingle("warmDone") === "yes",
       parasites: getMulti("parasites"), structure: getSingle("structure"),
       mood: Number(getSingle("mood")) || null, note: $("note").value.trim(), ts: Date.now(),
     };
@@ -458,17 +510,29 @@
   const C = 263.9;
   function stopTimer() {
     cancelAnimationFrame(raf); raf = null; lastPhase = -1;
-    $("timerBtn").textContent = "▶ Старт 60 сек"; $("timerNum").textContent = "60";
+    $("timerBtn").textContent = "▶ 10 с подумать + 60 с"; $("timerNum").textContent = "60";
     $("ringArc").style.strokeDashoffset = C;
     document.querySelectorAll(".step").forEach((s) => s.classList.remove("on"));
     $("timerHint").innerHTML = "Таймер подсказывает, какая часть речи сейчас. Удобно, если пишешь с ноутбука или репетируешь.";
   }
+  const PREP = 10;
   function tick() {
-    const el = (performance.now() - t0) / 1000;
-    if (el >= 60) {
+    const total = (performance.now() - t0) / 1000;
+    if (total >= PREP + 60) {
       stopTimer(); $("timerHint").innerHTML = "<b>Минута!</b> Отправляй кружок и отмечай день ниже.";
       navigator.vibrate?.([200, 100, 200]); return;
     }
+    if (total < PREP) {
+      $("timerNum").textContent = Math.ceil(PREP - total);
+      $("ringArc").style.strokeDashoffset = C * (1 - total / PREP);
+      $("ringArc").style.stroke = "var(--muted)";
+      if (lastPhase !== -2) {
+        lastPhase = -2;
+        $("timerHint").innerHTML = "<b>Думай</b> — рука на груди, придумай первую фразу. Начинай запись кружка.";
+      }
+      raf = requestAnimationFrame(tick); return;
+    }
+    const el = total - PREP;
     const i = PH.findIndex((p) => el < p.end);
     $("timerNum").textContent = Math.ceil(60 - el);
     $("ringArc").style.strokeDashoffset = C * (1 - el / 60);
@@ -517,22 +581,28 @@
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
   const getPin = () => { try { return JSON.parse(localStorage.getItem(PIN_KEY)); } catch (e) { return null; } };
+  const PIN_LEN = 6;
   async function setPin(pin) {
     const salt = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16)).join("");
-    localStorage.setItem(PIN_KEY, JSON.stringify({ salt, hash: await hashPin(pin, salt) }));
+    localStorage.setItem(PIN_KEY, JSON.stringify({ salt, len: pin.length, hash: await hashPin(pin, salt) }));
   }
   async function checkPin(pin) { const p = getPin(); return !!p && (await hashPin(pin, p.salt)) === p.hash; }
+  // Старый PIN из 4 цифр (до перехода на 6) принимаем, но сразу просим придумать новый.
+  const storedLen = () => (getPin() || {}).len || 4;
 
   let typed = "", mode = getPin() ? "enter" : "create", firstPin = "";
+  const curLen = () => (mode === "enter" ? storedLen() : PIN_LEN);
   function lockText(title, sub) { $("lockTitle").textContent = title; $("lockSub").textContent = sub; }
-  function setLockMode(m) {
+  function setLockMode(m, sub) {
     mode = m; typed = ""; drawDots();
-    if (m === "enter") lockText("Минута речи", "Введи PIN");
-    if (m === "create") lockText("Придумай PIN", "4 цифры — для входа в трекер");
+    if (m === "enter") lockText("Минута речи", storedLen() === PIN_LEN ? "Введи PIN" : "Введи старый PIN из 4 цифр");
+    if (m === "create") lockText("Придумай PIN", sub || "6 цифр — для входа в трекер");
     if (m === "confirm") lockText("Повтори PIN", "Чтобы не ошибиться");
     $("forgotPin").classList.toggle("hidden", m !== "enter");
   }
-  const drawDots = () => $("dots").querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < typed.length));
+  const drawDots = () => $("dots").querySelectorAll("i").forEach((d, i) => {
+    d.classList.toggle("hidden", i >= curLen()); d.classList.toggle("on", i < typed.length);
+  });
   function shake(msg) {
     $("lockSub").textContent = msg; $("dots").classList.add("shake"); navigator.vibrate?.(150);
     setTimeout(() => { $("dots").classList.remove("shake"); typed = ""; drawDots(); }, 350);
@@ -542,14 +612,18 @@
     $("lock").classList.add("hidden"); $("app").classList.remove("hidden"); render();
   }
   function lock() {
-    sessionStorage.removeItem(UNLOCK_KEY); stopTimer();
+    sessionStorage.removeItem(UNLOCK_KEY); stopTimer(); if (warmInt) stopWarm();
     $("app").classList.add("hidden"); $("lock").classList.remove("hidden"); setLockMode("enter");
   }
   async function onDigit(d) {
-    if (typed.length >= 4) return;
+    if (typed.length >= curLen()) return;
     typed += d; drawDots();
-    if (typed.length < 4) return;
-    if (mode === "enter") { (await checkPin(typed)) ? unlock() : shake("Неверный PIN"); }
+    if (typed.length < curLen()) return;
+    if (mode === "enter") {
+      if (!(await checkPin(typed))) return shake("Неверный PIN");
+      if (storedLen() !== PIN_LEN) return setTimeout(() => setLockMode("create", "Теперь PIN из 6 цифр — придумай новый"), 150);
+      unlock();
+    }
     else if (mode === "create") { firstPin = typed; setTimeout(() => setLockMode("confirm"), 150); }
     else if (mode === "confirm") {
       if (typed === firstPin) { await setPin(typed); unlock(); toast("PIN сохранён"); }
@@ -574,14 +648,14 @@
   $("pinChange").onclick = async () => {
     const o = $("pinOld").value, n = $("pinNew").value, n2 = $("pinNew2").value;
     if (!(await checkPin(o))) return toast("Текущий PIN неверный");
-    if (!/^\d{4}$/.test(n)) return toast("Новый PIN — ровно 4 цифры");
+    if (!/^\d{6}$/.test(n)) return toast("Новый PIN — ровно 6 цифр");
     if (n !== n2) return toast("Новые PIN не совпадают");
     await setPin(n); ["pinOld", "pinNew", "pinNew2"].forEach((id) => ($(id).value = ""));
     toast("PIN изменён");
   };
   $("lockNow").onclick = lock;
 
-  if (getPin() && sessionStorage.getItem(UNLOCK_KEY)) unlock(); else setLockMode(mode);
+  if (getPin() && storedLen() === PIN_LEN && sessionStorage.getItem(UNLOCK_KEY)) unlock(); else setLockMode(mode);
 })();
 </script>
 </body>
