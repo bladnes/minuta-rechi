@@ -91,6 +91,25 @@
   .warm { background: var(--bg); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
   .warm-title { font-size: 18px; font-weight: 650; margin: 4px 0 6px; }
   .warm button { background: var(--card); border: 1px solid var(--line); }
+  /* Инструкция */
+  .guide > details > summary { font-size: 17px; }
+  .guide h3 { font-size: 15px; margin: 18px 0 6px; }
+  .guide p, .guide li { font-size: 14px; margin: 6px 0; }
+  .guide ol, .guide ul { padding-left: 20px; margin: 6px 0; }
+  .guide details details { border-top: 1px solid var(--line); padding: 12px 0 4px; margin-top: 8px; }
+  .guide details details summary { font-size: 15px; }
+  .guide table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .guide td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .guide td:first-child { width: 92px; font-size: 12px; color: var(--muted); }
+  .ex { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .ex p { margin: 4px 0; }
+  .src { display: block; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 8px 0;
+    color: var(--text); text-decoration: none; }
+  .src b::after { content: " ↗"; color: var(--accent); }
+  .src span { display: block; font-size: 12px; color: var(--muted); }
+  .helpLink { background: transparent; padding: 0; font-size: 14px; font-weight: 500; color: var(--accent); margin-top: 6px; }
+  .warm details { margin-top: 8px; font-size: 14px; }
+  .warm details summary { font-weight: 500; color: var(--accent); }
   /* PIN */
   .lock { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 24px; }
@@ -130,6 +149,7 @@
     <div class="sub" id="dateLine"></div>
     <h1 id="dayTitle">День 1 из 30</h1>
     <div class="sub" id="weekLine"></div>
+    <button class="helpLink" id="openGuide">📖 Как это работает и примеры</button>
     <div class="bar"><i id="progress" style="width:0"></i></div>
     <div class="tiles">
       <div class="tile"><b id="sStreak">0</b><span>серия</span></div>
@@ -138,6 +158,124 @@
       <div class="tile"><b id="sRate">0%</b><span>без пропусков</span></div>
     </div>
   </header>
+
+  <!-- ИНСТРУКЦИЯ -->
+  <section class="card guide" id="guide">
+    <details id="guideBox">
+      <summary>📖 Инструкция и примеры</summary>
+
+      <h3>Зачем это всё</h3>
+      <p>30 дней по 5–7 минут в день. Две вещи сразу: <b>беглость</b> (говорить без «э-э» и находить слова) и <b>структура</b> (мысль по схеме, которую легко слушать). Через месяц сравниваешь кружок дня 1 и дня 30.</p>
+
+      <h3>Каждый день — 4 шага</h3>
+      <ol>
+        <li><b>Разминка 1–3 мин.</b> Упражнение дня (вверху карточки «Сегодня»). Не записывать, просто говорить вслух.</li>
+        <li><b>10 секунд подумать.</b> Рука на груди, придумай первую фразу.</li>
+        <li><b>Кружок на 1 минуту</b> в «Избранное» Telegram по схеме тезис → аргумент → пример → вывод.</li>
+        <li><b>Отметить день</b> здесь, в трекере. И <b>не пересматривать</b> кружок.</li>
+      </ol>
+      <p class="sub">Нет времени — пропусти разминку. Кружок не пропускай: он главный.</p>
+
+      <details>
+        <summary>Схема минуты + пример</summary>
+        <table>
+          <tr><td><b style="color:var(--p1)">Тезис</b><br>0–10 с</td><td>Главная мысль одной фразой. «Я считаю, что…»</td></tr>
+          <tr><td><b style="color:var(--p2)">Аргумент</b><br>10–30 с</td><td>Почему это так. «Потому что…»</td></tr>
+          <tr><td><b style="color:var(--p3)">Пример</b><br>30–50 с</td><td>Случай из жизни, цифра. «Например, на прошлой неделе…»</td></tr>
+          <tr><td><b style="color:var(--p4)">Вывод</b><br>50–60 с</td><td>Мысль ещё раз + что делать. «Поэтому…»</td></tr>
+        </table>
+        <div class="ex">
+          <div class="sub">Тема: «Привычка, которой я горжусь»</div>
+          <p><b>Тезис.</b> Я горжусь тем, что каждый вечер записываю три дела на завтра.</p>
+          <p><b>Аргумент.</b> Утром не нужно думать, с чего начать: решение уже принято. Я сразу делаю главное, а не листаю телефон.</p>
+          <p><b>Пример.</b> На прошлой неделе первым пунктом было «позвонить поставщику». Позвонил в 9 утра и успел договориться о скидке, пока цены не поменялись.</p>
+          <p><b>Вывод.</b> Три строчки вечером экономят мне час утром. Попробуйте хотя бы неделю.</p>
+        </div>
+        <div class="ex">
+          <div class="sub">Тема: «Как устроен возврат товара у нас»</div>
+          <p><b>Тезис.</b> Возврат у нас — три шага, деньги клиент получает за пять дней.</p>
+          <p><b>Аргумент.</b> Быстрый возврат — это доверие. Кому вернули быстро, тот покупает снова.</p>
+          <p><b>Пример.</b> В прошлом месяце покупательница вернула кроссовки не того размера. Деньги пришли через четыре дня, а через неделю она купила две пары.</p>
+          <p><b>Вывод.</b> Понятный возврат — не потеря, а вложение в повторные продажи.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>«Думаем → говорим»: как убрать «э-э»</summary>
+        <p>«Э-э» появляется, когда придумываешь мысль прямо на ходу. Поэтому сначала думай, потом говори.</p>
+        <ol>
+          <li>Положи руку на грудь и задай себе вопрос, например «какой мой любимый цвет?».</li>
+          <li>Молча придумай ответ.</li>
+          <li>Начинай говорить — рука медленно идёт полукругом вперёд.</li>
+          <li>Закончи фразу, когда рука встанет под прямым углом. В конце опусти голос, как точку.</li>
+        </ol>
+        <div class="ex"><div class="sub">Пример</div><p>(пауза, рука на груди) → «Мой любимый цвет — синий.» (голос вниз) → «Он меня успокаивает, поэтому дома почти всё синее.» (голос вниз)</p></div>
+        <p class="sub">Это же работает на созвонах: пауза перед ответом звучит уверенно, а «э-э» — нет.</p>
+      </details>
+
+      <details>
+        <summary>Разминки по дням недели + примеры</summary>
+        <div class="ex">
+          <p><b>Пн, Пт · Опиши предмет · 1 мин.</b> Любая вещь со стола — минуту говоришь о ней без остановки.</p>
+          <p class="sub">Пример: «Это моя кружка. Белая, с отбитым краем — уронил в первый же день. Подарили на работе, на ней логотип. Держит тепло минут десять, поэтому кофе я пью быстро…»</p>
+        </div>
+        <div class="ex">
+          <p><b>Вт · 10 синонимов · 3 мин.</b> Слово дня (трекер подскажет) → 10 синонимов вслух → с каждым одно предложение.</p>
+          <p class="sub">Пример для «хороший»: отличный, качественный, добротный, удачный, толковый, приятный, достойный, сильный, классный, надёжный. «Вчера нашёл толкового поставщика — ответил за пять минут».</p>
+        </div>
+        <div class="ex">
+          <p><b>Ср, Сб · Комментатор · 3 мин.</b> Видео без звука (мультик, матч, ролик из ленты) — комментируешь всё подряд, как спортивный комментатор.</p>
+          <p class="sub">Пример: «Кот выходит на кухню, оглядывается… видит колбасу на столе! Прыжок — и мимо! Хозяйка в дверях, кот делает вид, что он тут ни при чём…»</p>
+        </div>
+        <div class="ex">
+          <p><b>Чт, Вс · Пересказ · 2 мин.</b> Пост из Telegram-канала, статья или серия сериала — пересказываешь своими словами.</p>
+          <p class="sub">Пример: «Прочитал пост про маркетплейсы. Суть: с нового года меняется комиссия за возвраты. Главное — платить будет продавец, а не покупатель. Значит, нам надо…»</p>
+        </div>
+        <p class="sub">Речь развивается не от того, сколько слов знаешь, а от того, сколько произносишь вслух.</p>
+      </details>
+
+      <details>
+        <summary>Программа на 30 дней</summary>
+        <table>
+          <tr><td><b>Неделя 1</b><br>дни 1–7</td><td><b>Просто начать.</b> Темы о себе, главное — не пропустить ни дня.</td></tr>
+          <tr><td><b>Неделя 2</b><br>дни 8–14</td><td><b>Слова-паразиты.</b> Выбери одно слово и не говори его. Вместо него — пауза.</td></tr>
+          <tr><td><b>Неделя 3</b><br>дни 15–21</td><td><b>Структура.</b> Все 4 части. Вывод обязателен.</td></tr>
+          <tr><td><b>Неделя 4</b><br>дни 22–30</td><td><b>Рабочие темы.</b> Как будто говоришь клиенту или команде.</td></tr>
+        </table>
+        <p class="sub">День 30 — единственный раз, когда можно пересмотреть: кружок дня 1 и дня 30 подряд.</p>
+      </details>
+
+      <details>
+        <summary>Как записывать кружок в Telegram</summary>
+        <ol>
+          <li>Открой «Избранное» (кнопка «Открыть Telegram» в карточке «Сегодня»).</li>
+          <li>Переключи значок микрофона на камеру (одно нажатие), зажми и говори. Кружок длится максимум 60 секунд — ровно то, что нужно.</li>
+          <li>После кружка отправь подпись: кнопка «Подпись для кружка» скопирует её (<code>#речь день 7 — тема: …</code>).</li>
+          <li>По хэштегу <code>#речь</code> в поиске «Избранного» найдутся все дни.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Если что-то пошло не так</summary>
+        <ul>
+          <li><b>Пропустил день</b> — не начинай заново, просто продолжай. Серия обнулится, общий счёт — нет.</li>
+          <li><b>Сбился в кружке</b> — не перезаписывай. Одна попытка в день, как на настоящем выступлении.</li>
+          <li><b>Нет темы</b> — нажми «Другая тема», выбирай не дольше 10 секунд.</li>
+          <li><b>Нет сил</b> — всё равно минута. Хоть про то, почему нет сил, но по схеме.</li>
+        </ul>
+      </details>
+
+      <h3>Откуда упражнения</h3>
+      <a class="src" href="https://www.instagram.com/reel/Dfj-xXVOitL/" target="_blank" rel="noopener">
+        <b>Ежедневный кружок на минуту</b>
+        <span>Полина Булава, @polina.mace · Instagram Reels, 0:50</span>
+      </a>
+      <a class="src" href="https://www.instagram.com/reel/Dfy95upxL65/" target="_blank" rel="noopener">
+        <b>Упражнения на формулирование</b>
+        <span>Диана Эмрих, @emrikh_diana · Instagram Reels, 2:53</span>
+      </a>
+    </details>
+  </section>
 
   <!-- СЕГОДНЯ -->
   <section class="card" id="todayCard">
@@ -156,6 +294,7 @@
         <div class="sub">Шаг 1 · Разминка · <span id="warmDur"></span> · не записывать</div>
         <div class="warm-title" id="warmTitle"></div>
         <div class="hint" id="warmHow"></div>
+        <details><summary>Пример</summary><div class="sub" id="warmEx" style="margin-top:6px"></div></details>
         <div class="row" style="margin-top:10px">
           <button id="warmTimer">▶ Старт</button>
         </div>
@@ -284,7 +423,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- При каждой правке topics.js увеличивать ?v=, иначе телефон возьмёт старую копию из кэша -->
-<script src="topics.js?v=2"></script>
+<script src="topics.js?v=3"></script>
 <script>
 (() => {
   const KEY = "speech30";
@@ -392,7 +531,7 @@
       $("doneSummary").textContent = `«${entry.topic}» · структура: ${sp}` + (entry.parasites.length ? ` · паразиты: ${entry.parasites.join(", ")}` : "");
     }
     const w = warmupToday();
-    $("warmTitle").textContent = w.title; $("warmHow").textContent = w.how;
+    $("warmTitle").textContent = w.title; $("warmHow").textContent = w.how; $("warmEx").textContent = w.example || "";
     $("warmDur").textContent = w.sec / 60 + " мин";
     if (!warmInt) $("warmTimer").textContent = `▶ Старт ${fmt(w.sec)}`;
     $("topicCat").textContent = CATEGORY_NAMES[state.topic.cat] || "Своя тема";
@@ -655,6 +794,7 @@
     toast("PIN изменён");
   };
   $("lockNow").onclick = lock;
+  $("openGuide").onclick = () => { $("guideBox").open = true; $("guide").scrollIntoView({ behavior: "smooth" }); };
 
   if (getPin() && storedLen() === PIN_LEN && sessionStorage.getItem(UNLOCK_KEY)) unlock(); else setLockMode(mode);
 })();
